@@ -39,7 +39,7 @@ python model_sound.py
 python model_sound.py path/to/audio.wav
 ```
 
-The script prints the predicted class, for example `Predicted sound: Laughter`.
+The script prints the predicted class as `Predicted sound: <class name>`.
 
 ## Development
 

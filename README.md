@@ -15,7 +15,9 @@ laughter or a baby crying) using Google's pretrained
 
 ## Requirements
 
-- Python 3.10 to 3.13
+- Python 3.10 to 3.13 (TensorFlow has no builds for newer Python versions yet)
+- Windows, Linux, or a Mac with Apple Silicon (TensorFlow no longer ships
+  builds for Intel Macs)
 - Internet access on the first run, to download the model from TensorFlow Hub
   (it is cached afterwards)
 
@@ -28,6 +30,11 @@ python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+If `pip install` says `No matching distribution found for tensorflow`, your
+Python version is not supported. Check it with `python3 --version`, install a
+supported one (for example `brew install python@3.12` on macOS), and create the
+virtual environment with it: `python3.12 -m venv .venv`.
 
 ## Usage
 

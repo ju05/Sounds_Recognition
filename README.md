@@ -15,7 +15,7 @@ laughter or a baby crying) using Google's pretrained
 
 ## Requirements
 
-- Python 3.10 to 3.13 (TensorFlow has no builds for newer Python versions yet)
+- Python 3.10 to 3.13 (TensorFlow 2.22 has no builds for Python 3.15 or later)
 - Windows, Linux, or a Mac with Apple Silicon (TensorFlow no longer ships
   builds for Intel Macs)
 - Internet access on the first run, to download the model from TensorFlow Hub

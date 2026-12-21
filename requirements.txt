@@ -1,5 +1,10 @@
-# Runtime dependencies (Python 3.10-3.13)
-tensorflow==2.22.0
+# Runtime dependencies (Python 3.10-3.13; 3.10-3.12 on Intel Macs)
+# TensorFlow stopped publishing Intel Mac builds after 2.16, so Intel Macs
+# get the last version that supports them.
+tensorflow==2.22.0; sys_platform != "darwin" or platform_machine != "x86_64"
+tensorflow==2.16.2; sys_platform == "darwin" and platform_machine == "x86_64"
+tf-keras==2.22.0; sys_platform != "darwin" or platform_machine != "x86_64"
+tf-keras==2.16.0; sys_platform == "darwin" and platform_machine == "x86_64"
 tensorflow-hub==0.16.1
 librosa==0.11.0
 numpy>=1.26,<3

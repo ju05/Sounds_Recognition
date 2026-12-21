@@ -16,8 +16,8 @@ laughter or a baby crying) using Google's pretrained
 ## Requirements
 
 - Python 3.10 to 3.13 (TensorFlow 2.22 has no builds for Python 3.15 or later)
-- Windows, Linux, or a Mac with Apple Silicon (TensorFlow no longer ships
-  builds for Intel Macs)
+- Windows, Linux or macOS. On Intel Macs use Python 3.10 to 3.12: TensorFlow
+  stopped shipping Intel Mac builds after 2.16, so they get TensorFlow 2.16.2
 - Internet access on the first run, to download the model from TensorFlow Hub
   (it is cached afterwards)
 

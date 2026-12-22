@@ -1,7 +1,7 @@
 # Sounds Recognition
 
 A small Python script that identifies the sound in an audio file (for example
-laughter or a baby crying) using Google's pretrained
+laughter, clapping or a baby crying) using Google's pretrained
 [YAMNet](https://www.kaggle.com/models/google/yamnet) model, which recognizes
 521 sound classes from the AudioSet ontology.
 
@@ -39,7 +39,7 @@ virtual environment with it: `python3.12 -m venv .venv`.
 ## Usage
 
 ```bash
-# Classify the bundled laughing sample
+# Classify the bundled clapping sample
 python model_sound.py
 
 # Classify your own file
@@ -66,15 +66,15 @@ connection.
 | `model_sound.py` | Loads the audio and model, prints the prediction |
 | `yamnet_class_map.csv` | YAMNet class index to name mapping |
 | `tests/` | Unit tests |
-| `*.wav` | Sample audio files |
+| `samples/clapping.wav` | Sample recording (made by the author) |
 
 ## Credits
 
 - YAMNet model and `yamnet_class_map.csv` by Google, from the
   [TensorFlow Models](https://github.com/tensorflow/models/tree/master/research/audioset/yamnet)
   repository, licensed under Apache 2.0.
-- The sample audio files are third-party recordings and are not covered by
-  this project's license.
+- `samples/clapping.wav` was recorded by the author and is covered by this
+  project's license.
 
 ## License
 

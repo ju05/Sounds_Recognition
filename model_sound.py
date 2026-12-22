@@ -15,7 +15,7 @@ YAMNET_URL = "https://tfhub.dev/google/yamnet/1"
 SAMPLE_RATE = 16000  # YAMNet expects 16 kHz mono audio
 
 DIR_PATH = os.path.dirname(os.path.realpath(__file__))
-DEFAULT_AUDIO = os.path.join(DIR_PATH, "mixkit-woman-hilarious-laughing-410.wav")
+DEFAULT_AUDIO = os.path.join(DIR_PATH, "samples", "clapping.wav")
 DEFAULT_LABELS = os.path.join(DIR_PATH, "yamnet_class_map.csv")
 
 
@@ -53,7 +53,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "audio_file",
         nargs="?",
         default=DEFAULT_AUDIO,
-        help="path to the audio file (default: the bundled laughing sample)",
+        help="path to the audio file (default: the bundled clapping sample)",
     )
     parser.add_argument(
         "--labels", default=DEFAULT_LABELS, help="path to the YAMNet class map CSV"

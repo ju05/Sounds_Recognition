@@ -1,74 +1,76 @@
-import tensorflow as tf
-import tensorflow_hub as hub
-import numpy as np
-import librosa
+"""Classify the sound in an audio file with Google's YAMNet model."""
+
+from __future__ import annotations
+
+import argparse
 import csv
 import os
+import sys
+from collections.abc import Sequence
+from typing import Any
 
-dir_path = os.path.dirname(os.path.realpath(__file__))
-# Load the YAMNet model from TensorFlow Hub
-yamnet_model = hub.load('https://tfhub.dev/google/yamnet/1')
+import numpy as np
 
-# Load YAMNet class labels from a CSV file
-def load_labels(csv_file):
-    labels = []
-    with open(csv_file, newline='') as csvfile:
-        reader = csv.reader(csvfile)
-        next(reader)  # Skip the header
-        for row in reader:
-            labels.append(row[1])  # The second column contains the human-readable label
-    return labels
+YAMNET_URL = "https://tfhub.dev/google/yamnet/1"
+SAMPLE_RATE = 16000  # YAMNet expects 16 kHz mono audio
 
-# Function to load the audio file and preprocess it
-def load_audio(file_path):
-    # Load the audio file using librosa
-    waveform, sr = librosa.load(file_path, sr=16000)  # YAMNet expects 16kHz sample rate
-    return waveform, sr
+DIR_PATH = os.path.dirname(os.path.realpath(__file__))
+DEFAULT_AUDIO = os.path.join(DIR_PATH, "mixkit-woman-hilarious-laughing-410.wav")
+DEFAULT_LABELS = os.path.join(DIR_PATH, "yamnet_class_map.csv")
 
-# Function to predict the sound category using YAMNet
-def predict_sound(file_path, labels):
-    # Load and preprocess the audio
-    waveform, sample_rate = load_audio(file_path)
 
-    # Run YAMNet model on the waveform
-    scores, embeddings, spectrogram = yamnet_model(waveform)
+def load_labels(csv_file: str) -> list[str]:
+    """Return the human-readable class names, ordered by class index."""
+    with open(csv_file, newline="", encoding="utf-8") as f:
+        return [row["display_name"] for row in csv.DictReader(f)]
 
-    # Get the top predicted category
-    class_scores = scores.numpy().mean(axis=0)  # Average scores over time
-    top_class_index = np.argmax(class_scores)
 
-    # Get the corresponding label for the top predicted class
-    predicted_label = labels[top_class_index]
+def load_audio(file_path: str) -> np.ndarray:
+    """Load an audio file as a 16 kHz mono float32 waveform."""
+    import librosa
 
-    # Print the predicted sound category
-    return predicted_label
+    waveform, _ = librosa.load(file_path, sr=SAMPLE_RATE, mono=True)
+    return waveform
 
-# Path to your audio file and the labels file
-audio_file = dir_path + r'\mixkit-woman-hilarious-laughing-410.wav'  # Replace with your actual audio file path
-labels_file = dir_path + r'\yamnet_class_map.csv'  # Replace with your actual labels file path
 
-# Load the labels
-labels = load_labels(labels_file)
+def load_model(url: str = YAMNET_URL) -> Any:
+    """Download (or load from cache) the YAMNet model from TensorFlow Hub."""
+    import tensorflow_hub as hub
 
-# Call the function to predict the sound
-predict_sound(audio_file, labels)
+    return hub.load(url)
 
-# Load the labels.csv into a dictionary
-def load_labels(file_path):
-    labels_dict = {}
-    with open(file_path, mode='r') as file:
-        reader = csv.DictReader(file)
-        for row in reader:
-            labels_dict[row['mid']] = row['display_name']
-    return labels_dict
 
-# Load the labels dictionary
-labels_dict = load_labels(labels_file)
+def predict_sound(model: Any, waveform: np.ndarray, labels: Sequence[str]) -> str:
+    """Return the label of the class with the highest score averaged over time."""
+    scores, _embeddings, _spectrogram = model(waveform)
+    class_scores = np.asarray(scores).mean(axis=0)
+    return labels[int(np.argmax(class_scores))]
 
-# Predicted sound ID (for example)
-predicted_sound_id = predict_sound(audio_file, labels)
 
-# Get the human-readable label for the predicted sound
-predicted_label = labels_dict.get(predicted_sound_id, "Unknown sound")
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "audio_file",
+        nargs="?",
+        default=DEFAULT_AUDIO,
+        help="path to the audio file (default: the bundled laughing sample)",
+    )
+    parser.add_argument(
+        "--labels", default=DEFAULT_LABELS, help="path to the YAMNet class map CSV"
+    )
+    args = parser.parse_args(argv)
 
-print(f"Predicted sound: {predicted_sound_id} - {predicted_label}")
+    for path in (args.audio_file, args.labels):
+        if not os.path.isfile(path):
+            print(f"Error: file not found: {path}", file=sys.stderr)
+            return 1
+
+    labels = load_labels(args.labels)
+    waveform = load_audio(args.audio_file)
+    model = load_model()
+    print(f"Predicted sound: {predict_sound(model, waveform, labels)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

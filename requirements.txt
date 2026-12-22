@@ -6,6 +6,9 @@ tensorflow==2.16.2; sys_platform == "darwin" and platform_machine == "x86_64"
 tf-keras==2.22.0; sys_platform != "darwin" or platform_machine != "x86_64"
 tf-keras==2.16.0; sys_platform == "darwin" and platform_machine == "x86_64"
 tensorflow-hub==0.16.1
+# tensorflow-hub imports pkg_resources, and TensorFlow 2.16 imports distutils;
+# setuptools provides both, but removed pkg_resources in version 82.
+setuptools>=70,<81
 # numba/llvmlite (used by librosa) also stopped shipping Intel Mac builds;
 # without these pins pip tries to compile llvmlite, which needs cmake.
 numba==0.62.1; sys_platform == "darwin" and platform_machine == "x86_64"

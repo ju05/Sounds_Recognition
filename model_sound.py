@@ -45,11 +45,22 @@ def load_model(url: str = YAMNET_URL) -> Any:
     return hub.load(url)
 
 
-def predict_sound(model: Any, waveform: np.ndarray, labels: Sequence[str]) -> str:
-    """Return the label of the class with the highest score averaged over time."""
+def top_predictions(
+    model: Any, waveform: np.ndarray, labels: Sequence[str], k: int = 3
+) -> list[tuple[str, float]]:
+    """Return the k classes with the highest scores averaged over time.
+
+    Scores are independent per class (0 to 1), so they need not add up to 1.
+    """
     scores, _embeddings, _spectrogram = model(waveform)
     class_scores = np.asarray(scores).mean(axis=0)
-    return labels[int(np.argmax(class_scores))]
+    best = np.argsort(class_scores)[::-1][:k]
+    return [(labels[int(i)], float(class_scores[i])) for i in best]
+
+
+def predict_sound(model: Any, waveform: np.ndarray, labels: Sequence[str]) -> str:
+    """Return the label of the class with the highest score averaged over time."""
+    return top_predictions(model, waveform, labels, k=1)[0][0]
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -73,7 +84,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     labels = load_labels(args.labels)
     waveform = load_audio(args.audio_file)
     model = load_model()
-    print(f"Predicted sound: {predict_sound(model, waveform, labels)}")
+    top = top_predictions(model, waveform, labels, k=3)
+    print(f"Predicted sound: {top[0][0]}")
+    print("Top 3 (average model score per class):")
+    for label, score in top:
+        print(f"  {label:<30} {score:6.1%}")
     return 0
 
 

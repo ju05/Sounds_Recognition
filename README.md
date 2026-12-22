@@ -10,8 +10,8 @@ laughter, clapping or a baby crying) using Google's pretrained
 1. The audio is loaded with [librosa](https://librosa.org/) and resampled to
    16 kHz mono, the format YAMNet expects.
 2. YAMNet scores every class on short frames of the audio.
-3. The scores are averaged over time, and the class with the highest average
-   is printed.
+3. The scores are averaged over time, and the classes with the highest
+   averages are printed.
 
 ## Requirements
 
@@ -49,7 +49,18 @@ python model_sound.py samples/laughter.wav
 python model_sound.py path/to/audio.wav
 ```
 
-The script prints the predicted class as `Predicted sound: <class name>`.
+The script prints the predicted class and the three highest-scoring classes:
+
+```
+Predicted sound: <class name>
+Top 3 (average model score per class):
+  <class name>   <score>
+  ...
+```
+
+Each score is the model's confidence for that class on its own (0 to 100%),
+averaged over the clip. The classes are scored independently, so the
+percentages don't add up to 100%.
 
 ## Development
 

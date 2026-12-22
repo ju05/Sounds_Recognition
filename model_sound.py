@@ -35,6 +35,11 @@ def load_audio(file_path: str) -> np.ndarray:
 
 def load_model(url: str = YAMNET_URL) -> Any:
     """Download (or load from cache) the YAMNet model from TensorFlow Hub."""
+    # TensorFlow 2.16 imports distutils, which Python 3.12+ only gets from
+    # setuptools. setuptools normally installs it through a .pth file, which
+    # Python skips in some setups (for example, files flagged as hidden on
+    # macOS). Importing setuptools first provides distutils either way.
+    import setuptools  # noqa: F401
     import tensorflow_hub as hub
 
     return hub.load(url)

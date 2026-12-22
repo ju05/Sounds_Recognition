@@ -42,6 +42,9 @@ virtual environment with it: `python3.12 -m venv .venv`.
 # Classify the bundled clapping sample
 python model_sound.py
 
+# Classify the bundled laughter sample
+python model_sound.py samples/laughter.wav
+
 # Classify your own file
 python model_sound.py path/to/audio.wav
 ```
@@ -67,6 +70,7 @@ connection.
 | `yamnet_class_map.csv` | YAMNet class index to name mapping |
 | `tests/` | Unit tests |
 | `samples/clapping.wav` | Sample recording (made by the author) |
+| `samples/laughter.wav` | Public-domain laughter sample (see Credits) |
 
 ## Credits
 
@@ -75,6 +79,11 @@ connection.
   repository, licensed under Apache 2.0.
 - `samples/clapping.wav` was recorded by the author and is covered by this
   project's license.
+- `samples/laughter.wav` is a 5-second excerpt of
+  [Bursting out laughing](https://commons.wikimedia.org/wiki/File:Bursting_out_laughing.ogg)
+  by ezwa (originally from pdsounds.org), released into the **public domain**
+  by its author. It was trimmed and converted to 16 kHz mono WAV. It is not
+  covered by this project's MIT license.
 
 ## License
 
